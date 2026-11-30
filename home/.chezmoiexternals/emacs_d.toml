@@ -1,4 +1,4 @@
-[".emacs.d"]
+[".config/emacs"]
 type = "git-repo"
 url = "https://github.com/szinn/emacs.d.git"
 refreshPeriod = "168h"

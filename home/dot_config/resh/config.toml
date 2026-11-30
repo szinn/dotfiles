@@ -79,7 +79,7 @@ path = "~/Development/Projects/github-provisioning"
 
 [[session]]
 name = "emacs"
-path = "~/.emacs.d"
+path = "~/.config/emacs"
 
 # --- Reference repos ---
 
