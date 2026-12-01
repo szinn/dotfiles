@@ -7,9 +7,6 @@ pipx.uvx = true
 always_keep_install = false                    # deleted on failure by default
 idiomatic_version_file_enable_tools = ["rust"]
 
-[shell_alias]
-mr = "mise run"
-
 [tools]
 "aqua:astral-sh/uv" = "latest"
 node = "24"
