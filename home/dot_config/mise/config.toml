@@ -4,6 +4,7 @@ experimental = true
 disable_hints = ["*"]
 pipx.uvx = true
 sops.age_key_file = "~/.config/sops/age/keys.txt"
+sops.rops = false
 
 always_keep_install = false                    # deleted on failure by default
 idiomatic_version_file_enable_tools = ["rust"]
