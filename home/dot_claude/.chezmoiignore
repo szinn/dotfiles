@@ -21,6 +21,7 @@ settings.json.bak
 settings.json.orig
 settings.local.json
 shell-snapshots/
+skills/.trash
 skills/rex/
 skills/synced/
 state/
