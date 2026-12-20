@@ -3,6 +3,7 @@
 CLAUDE.md.bak
 backups/
 cache/
+cc-plugin-buddy/
 debug/
 feedback/
 file-history/
@@ -14,6 +15,7 @@ paste-cache
 plans/
 plugins/
 projects/
+rm-guard/
 rules/tokensave.md.bak
 session-env/
 sessions
