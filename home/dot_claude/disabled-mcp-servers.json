@@ -1,0 +1,16 @@
+{
+  "devonthink": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "mcp-server-devonthink"
+    ]
+  },
+  "omnifocus": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "omnifocus-mcp"
+    ]
+  }
+}
