@@ -51,6 +51,8 @@
 .gnupg/public-keys.d
 .gnupg/pubring.kbx
 .gnupg/pubring.kbx~
+.gnupg/random_seed
+.gnupg/reader_*.status
 .gnupg/tofu.db
 .gnupg/trustdb.gpg
 .go
