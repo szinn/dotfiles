@@ -13,6 +13,7 @@ Commands below are for fish.
 - `home/.gpg/contacts.sops.yaml`: other people's keys, encrypted with sops
 - `home/private_dot_gnupg`: GnuPG configuration
 - `scripts/gpg-new-key.sh`: creates a key and saves it to 1Password
+- `scripts/gpg-rotate-key.sh`: extends or replaces the subkeys, keeping the master key
 
 ## New machine
 
@@ -47,39 +48,38 @@ contacts:
 
 ## Rotation
 
-Extend the subkeys before they expire, every 2 years.
+The master key and fingerprint stay the same. Do this about a month before the subkeys expire (`gpg -K` shows the date). It needs the key's passphrase and access to 1Password.
 
-```shell
-set FPR <fingerprint>
-set -x GNUPGHOME (mktemp -d)
-echo "pinentry-program "(command -v pinentry-mac; or command -v pinentry-curses) > $GNUPGHOME/gpg-agent.conf
-op document get "GPG Master Key" | gpg --import
-gpg --quick-set-expire $FPR 2y '*'
-gpg --armor --export-secret-keys $FPR | op document edit "GPG Master Key" -
-gpg --armor --export-secret-subkeys $FPR | op document edit "GPG Subkeys" -
-```
+1. Run the script. It loads the master key from 1Password into a temporary keyring, extends the subkeys to 2 years from today, checks the result, updates "GPG Master Key" and the subkeys item, and changes `rotated` in `gpg.yaml`.
 
-To replace a subkey instead, use `gpg --quick-add-key`, creating the Kyber one last because gpg encrypts to the newest.
+   ```shell
+   cd ~/.local/share/chezmoi
+   scripts/gpg-rotate-key.sh
+   ```
 
-Publish (below), then clean up:
+2. Install the result here with `chezmoi apply`, and check the new date with `gpg -K`.
+3. Publish the key (below), so other people see the new date. No email check is needed this time.
+4. Commit and push `home/.chezmoidata/gpg.yaml`, then run `chezmoi update` on each other machine.
+5. Send the Kyber key again to anyone who uses it.
 
-```shell
-gpgconf --kill all
-rm -rf $GNUPGHOME
-set -e GNUPGHOME
-```
+If the script fails while saving, it prints where the new exports are. Save them to the two 1Password items by hand, then delete that directory.
 
-Finally, change `rotated` in `gpg.yaml`, commit, and apply on each machine.
+### Replacing the subkeys
+
+Extending is enough unless a machine or its subkeys may be compromised. To create new subkeys, run `scripts/gpg-rotate-key.sh --new` instead, then follow the same steps. The old subkeys stay, so older messages can still be read.
+
+- If a subkey was compromised, also revoke it: load "GPG Master Key" into a temporary keyring, and use `gpg --edit-key` with `key <number>` and `revkey`.
+- With GnuPG 2.5.24, `--new` works once. A third Kyber subkey exceeds gpg's secure memory, and the script stops without changing 1Password.
 
 ## Publishing
 
 keys.openpgp.org is reported to reject GnuPG's Kyber subkeys, so leave them out there:
 
 ```shell
-gpg --export-filter 'drop-subkey=key_algo = 8' --export $FPR | curl -T - https://keys.openpgp.org
+gpg --export-filter 'drop-subkey=key_algo = 8' --export <fingerprint> | curl -T - https://keys.openpgp.org
 ```
 
-Open the link it prints to verify the email address. For Kyber, send people the output of `gpg --armor --export $FPR`.
+The first time, open the link it prints to verify the email address. For Kyber, send people the output of `gpg --armor --export <fingerprint>`.
 
 ## Revocation
 

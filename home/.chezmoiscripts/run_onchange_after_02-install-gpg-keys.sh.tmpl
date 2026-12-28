@@ -13,10 +13,15 @@ FINGERPRINT="{{ .gpg.fingerprint }}"
 echo "Installing GPG subkeys"
 op document get "{{ .gpg.subkeysDocument }}" | "${GPG}" --batch --quiet --import
 
-# Field 15 of the "sec" record is "#" when the master secret key is absent
-master=$("${GPG}" --batch --with-colons --list-secret-keys "${FINGERPRINT}" | awk -F: '$1 == "sec" { print $15; exit }')
-if [[ "${master}" != "#" ]]; then
+# Field 15 is "#" when the secret half is absent: expected for the master key ("sec"), not for subkeys ("ssb")
+keys=$("${GPG}" --batch --with-colons --list-secret-keys "${FINGERPRINT}")
+if [[ "$(awk -F: '$1 == "sec" { print $15; exit }' <<<"${keys}")" != "#" ]]; then
   echo "The master secret key is in ${GNUPGHOME}; only subkeys belong there" >&2
+  exit 1
+fi
+missing=$(awk -F: '$1 == "ssb" && $15 == "#" { print $5 }' <<<"${keys}")
+if [[ -n "${missing}" ]]; then
+  echo "Secret half missing for subkeys: ${missing//$'\n'/ }" >&2
   exit 1
 fi
 
