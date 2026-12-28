@@ -19,7 +19,9 @@ Commands below are for fish.
 `chezmoi apply` installs everything. If `~/.gnupg` was emptied on a machine that already ran the scripts, force them to run again:
 
 ```shell
-chezmoi state delete-bucket --bucket=entryState
+for s in 02-install-gpg-keys 03-install-gpg-contacts
+    chezmoi state delete --bucket=entryState --key=$HOME/.chezmoiscripts/$s.sh
+end
 chezmoi apply
 ```
 

@@ -28,6 +28,7 @@
 .cache
 .claude.json
 .claude.json.bak
+.claude.json.bak-mcp
 .claude.json.backup*
 .copilot/
 .cups
