@@ -1,19 +1,24 @@
+{{- if and .gpg.fingerprint (ne .chezmoi.hostname "argos") -}}
 #!/usr/bin/env bash
+# ---------------------------------------------------------------------------------------------------------------------
+# Install my GPG subkeys from 1Password. The master key never leaves 1Password: see docs/src/gpg.md
+# rotated: {{ .gpg.rotated }}
+# ---------------------------------------------------------------------------------------------------------------------
+set -euo pipefail
 
-KEY_ID="B2F1677DB0348B42"
+export GNUPGHOME="{{ .chezmoi.homeDir }}/.gnupg"
+GPG="{{ if eq .chezmoi.os "darwin" }}/opt/homebrew{{ else }}/home/linuxbrew/.linuxbrew{{ end }}/bin/gpg"
+FINGERPRINT="{{ .gpg.fingerprint }}"
 
-if gpg --list-secret-keys --keyid-format long | grep -q "${KEY_ID}"; then
-  echo "GPG key is present already"
-else
-  tmpDir=$(mktemp -d)
-  for uuid in enuuzu4ukabxz2rycjeikap3fa tsx66n5rb7garzfub7alm2smiq; do
-    tmpFile="${tmpDir}/${uuid}.asc"
+echo "Installing GPG subkeys"
+op document get "{{ .gpg.subkeysDocument }}" | "${GPG}" --batch --quiet --import
 
-    op document get ${uuid} --out-file ${tmpFile}
-    gpg --import ${tmpFile}
-  done
-
-  tmpFile="${tmpDir}/owner_trust.asc"
-  op document get 3iefpzb6vlz4mtyakxrulu52iq --out-file ${tmpFile}
-  gpg --import-ownertrust ${tmpFile}
+# Field 15 of the "sec" record is "#" when the master secret key is absent
+master=$("${GPG}" --batch --with-colons --list-secret-keys "${FINGERPRINT}" | awk -F: '$1 == "sec" { print $15; exit }')
+if [[ "${master}" != "#" ]]; then
+  echo "The master secret key is in ${GNUPGHOME}; only subkeys belong there" >&2
+  exit 1
 fi
+
+echo "${FINGERPRINT}:6:" | "${GPG}" --batch --quiet --import-ownertrust
+{{- end }}

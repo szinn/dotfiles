@@ -1,0 +1,10 @@
+---
+# Public details of my own GPG key. See docs/src/gpg.md.
+# Until fingerprint is set, no key is installed.
+gpg:
+  # Full fingerprint of the master key
+  fingerprint: "02A3AC9C8840FD2020527A6D4EC42FBC9E920B4C"
+  # 1Password item ID of the subkeys-only export
+  subkeysDocument: "v4heycol5w2xhkomrzweegzp34"
+  # Change whenever the 1Password export changes, so every machine re-imports it
+  rotated: "2026-12-28"

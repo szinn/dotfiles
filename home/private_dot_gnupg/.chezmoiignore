@@ -1,4 +1,5 @@
 {{- if eq .chezmoi.hostname "argos" }}
+common.conf
 gpg-agent.conf
 gpg.conf
 {{- end }}

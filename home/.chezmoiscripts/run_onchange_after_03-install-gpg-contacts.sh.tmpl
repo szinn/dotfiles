@@ -1,0 +1,57 @@
+{{- if ne .chezmoi.hostname "argos" -}}
+#!/usr/bin/env bash
+# ---------------------------------------------------------------------------------------------------------------------
+# Import other people's public GPG keys and set which ones are trusted
+# contacts hash: {{ include ".gpg/contacts.sops.yaml" | sha256sum }}
+# ---------------------------------------------------------------------------------------------------------------------
+set -euo pipefail
+
+export GNUPGHOME="{{ .chezmoi.homeDir }}/.gnupg"
+export SOPS_AGE_KEY_FILE="{{ .paths.config }}/sops/age/keys.txt"
+BREW_BIN="{{ if eq .chezmoi.os "darwin" }}/opt/homebrew{{ else }}/home/linuxbrew/.linuxbrew{{ end }}/bin"
+CONTACTS_FILE="{{ .chezmoi.sourceDir }}/.gpg/contacts.sops.yaml"
+
+gpg() { "${BREW_BIN}/gpg" --batch --quiet "$@"; }
+
+install_contact() {
+  local contact="$1" fingerprint key found policy
+  fingerprint=$(jq -r '.fingerprint // "" | gsub("\\s"; "") | ascii_upcase' <<<"${contact}")
+  key=$(jq -r '.key // ""' <<<"${contact}")
+  policy=$(jq -r 'if .trusted == true then "good" else "unknown" end' <<<"${contact}")
+
+  if [[ ! "${fingerprint}" =~ ^([0-9A-F]{40}|[0-9A-F]{64})$ ]]; then
+    echo "not a full fingerprint: '${fingerprint}'" >&2
+    return 1
+  fi
+
+  if [[ -z "${key}" ]]; then
+    key=$(curl -fsS "https://keys.openpgp.org/vks/v1/by-fingerprint/${fingerprint}") || return 1
+  fi
+
+  # The data must hold exactly one key, and it must be the one listed
+  found=$(gpg --show-keys --with-colons <<<"${key}" | awk -F: '$1 == "pub" { want = 1 } $1 == "fpr" && want { print $10; want = 0 }') || return 1
+  if [[ "${found}" != "${fingerprint}" ]]; then
+    echo "expected key ${fingerprint}, got: ${found:-none}" >&2
+    return 1
+  fi
+
+  gpg --import <<<"${key}" || return 1
+  if ! gpg --list-keys "${fingerprint}" >/dev/null 2>&1; then
+    echo "key was not imported; if it has no user ID, add the full key to the contact" >&2
+    return 1
+  fi
+  gpg --tofu-policy "${policy}" "${fingerprint}" 2>/dev/null || return 1
+}
+
+echo "Installing GPG contacts"
+contacts=$("${BREW_BIN}/sops" decrypt --output-type json "${CONTACTS_FILE}" | jq -c '.contacts[]?')
+failed=0
+while IFS= read -r contact; do
+  [[ -n "${contact}" ]] || continue
+  if ! install_contact "${contact}"; then
+    echo "Failed to install GPG contact: $(jq -r '.name // "unnamed"' <<<"${contact}")" >&2
+    failed=1
+  fi
+done <<<"${contacts}"
+exit "${failed}"
+{{- end }}

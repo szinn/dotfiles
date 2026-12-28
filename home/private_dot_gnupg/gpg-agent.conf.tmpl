@@ -1,7 +1,10 @@
-{{- if (eq .chezmoi.os "darwin") }}
+{{- if eq .chezmoi.os "darwin" -}}
 pinentry-program /opt/homebrew/bin/pinentry-mac
-{{- end }}
-{{- if (eq .chezmoi.os "linux") }}
+{{- else if eq .chezmoi.os "linux" -}}
 pinentry-program /home/linuxbrew/.linuxbrew/bin/pinentry-curses
 allow-loopback-pinentry
 {{- end }}
+
+# Ask again after 1 hour idle, or 8 hours at most
+default-cache-ttl 3600
+max-cache-ttl 28800

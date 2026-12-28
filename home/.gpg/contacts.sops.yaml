@@ -1,0 +1,19 @@
+contacts:
+    - name: ENC[AES256_GCM,data:agVcnrXJ+XnreXMj,iv:ZdEKconqP3MdW/K8gIQ3GcsjfXK335ZcZJ8xk63+O60=,tag:6q1CVXGFxgGWEi7sbxVILQ==,type:str]
+      fingerprint: ENC[AES256_GCM,data:hQm66s+QkgNmdXcSzdgc7ff86V3Y3GnPyaKgxDa+SUQu2t58ANKqOQ==,iv:xkjP8HwzjfH/97oc8y19DpnWFOWJdAGfMjFHi2dJ9GE=,tag:GEMNykrJye3Rkp6PBYT/7g==,type:str]
+      trusted: ENC[AES256_GCM,data:hyEWAg==,iv:vIE3w/3tHiZf7U3f1/e7+bG+d/BAIAEpAMawpd5kd6c=,tag:2ps/verepha4Z8nsWVEF1g==,type:bool]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA3MW1OM1ZpQ2I4SUhOUUVk
+            TVhWMVBLUXhTc3RiZ3FGb1FDYWZQUGR4YVcwCnAzUEZ4L1hCQ3FkTEkyZWNMTUVE
+            Sm83ekNnOHZ5Y2tjTU4rNDg0OVFLWmsKLS0tIFVSUnVOS2lpYUduWm5USWN5WlF5
+            Qit2OGV1dGhST3REalFUQ1cwVUhqeWMKXH776SebQ1rjsF2OqpnbkgR1VzzIoNMX
+            er9z0Am62NNAR5N7Z69EPbTKah2tvUEqJBDA6Ym9cS2sy6DDTPuLCQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1p28u8xjm5sf7jdavc8xsqtw7lxgscefxs7a5dtqszr2885xeputsh9y64y
+    lastmodified: "2026-12-28T19:39:11Z"
+    mac: ENC[AES256_GCM,data:vECrJIKH6mkLn6gje1AFbY/GOgCNEUzZysnRK0Bj5cDiHcl94Ai8jQytZLeOdFYPSBBdaSZtqEa3BGDa66WJ0ejAguIbTtclE7zFDx9E5PQs/RHcG6yetfVsxob5GtbvG/9iFAXLexkogUU4m3XywDIYWcdOJV8ipV0IlsbvVwA=,iv:U97blSvGrifHcdUYj6/Hch3gcG05w4I+CPR1OypPass=,tag:TajN0TyMpMsuesaErZ675g==,type:str]
+    unencrypted_suffix: _unencrypted
+    version: 3.13.3

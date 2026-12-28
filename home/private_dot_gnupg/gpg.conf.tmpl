@@ -1,5 +1,13 @@
-{{- if (eq .chezmoi.os "linux") }}
-use-agent
-pinentry-mode loopback
-{{ end }}
+{{- if .gpg.fingerprint }}
+default-key {{ .gpg.fingerprint }}
+{{- end }}
+keyid-format 0xlong
+with-fingerprint
 
+# Other people's keys are only valid once marked trusted in contacts.sops.yaml
+trust-model tofu+pgp
+tofu-default-policy unknown
+{{- if eq .chezmoi.os "linux" }}
+
+pinentry-mode loopback
+{{- end }}
