@@ -3,6 +3,7 @@
 - The master key lives only in 1Password. It is used to rotate subkeys and to revoke the key.
 - Machines get the subkeys only: one to sign, one classical and one Kyber to encrypt.
 - Git and jj sign with the SSH key, not with GPG.
+- There is no authentication subkey. Its main use is SSH logins through `gpg-agent`, and SSH here uses `~/.ssh/id_ed25519`. One can be added later with the master key, without changing the fingerprint.
 - Kyber needs GnuPG 2.5 or later at both ends. Others use the classical subkey.
 
 Commands below are for fish.
