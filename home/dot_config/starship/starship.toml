@@ -6,8 +6,7 @@ format = """\
   $username\
   $hostname\
   $directory\
-  $git_branch\
-  $git_status\
+  $vcs\
   $fill\
   $python\
   $status\
@@ -75,6 +74,18 @@ format = "[@$hostname]($style) in "
 ssh_only = true
 style = "green"
 
+[jj_bookmark]
+format = "[$symbol$bookmark]($style) "
+style = "purple"
+symbol = " "
+
+[jj_change]
+change_hash_length = 4
+
+[jj_status]
+format = "([$all]($style) )"
+style = "purple"
+
 [python]
 format = "[${symbol}${pyenv_prefix}(${version})(($virtualenv))]($style)"
 symbol = "🐍 "
@@ -92,3 +103,9 @@ format = "[$user]($style)"
 show_always = false
 style_root = "red"
 style_user = "yellow"
+
+[vcs]
+# jj first: colocated repos also contain .git
+order = ["jj", "git"]
+git_modules = "$git_branch$git_status"
+jj_modules = "$jj_bookmark$jj_change$jj_status"
