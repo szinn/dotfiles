@@ -18,9 +18,10 @@ Commands below are for fish.
 
 ## New machine
 
-`chezmoi apply` installs everything. If `~/.gnupg` was emptied on a machine that already ran the scripts, force them to run again:
+`chezmoi apply` installs everything. If `~/.gnupg` was emptied on a machine that already ran the scripts, stop the old GnuPG daemons and force the scripts to run again:
 
 ```shell
+gpgconf --kill all
 for s in 02-install-gpg-keys 03-install-gpg-contacts
     chezmoi state delete --bucket=entryState --key=$HOME/.chezmoiscripts/$s.sh
 end

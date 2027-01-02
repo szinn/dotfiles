@@ -10,6 +10,12 @@ export GNUPGHOME="{{ .chezmoi.homeDir }}/.gnupg"
 GPG="{{ if eq .chezmoi.os "darwin" }}/opt/homebrew{{ else }}/home/linuxbrew/.linuxbrew{{ end }}/bin/gpg"
 FINGERPRINT="{{ .gpg.fingerprint }}"
 
+# gpg-agent only creates this directory when it starts. If ~/.gnupg was emptied under a running agent, imports fail with
+# "No such file or directory", so stop the old daemons; gpg starts new ones
+if [[ ! -d "${GNUPGHOME}/private-keys-v1.d" ]]; then
+  "${GPG%/*}/gpgconf" --kill all
+fi
+
 echo "Installing GPG subkeys"
 op document get "{{ .gpg.subkeysDocument }}" | "${GPG}" --batch --quiet --import
 
